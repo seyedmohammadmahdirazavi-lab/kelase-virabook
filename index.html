@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>کلاس آنلاین — پنل دانش‌آموز</title>
+  <title>کلاس آنلاین ویژه روزهای تعطیل</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,165 +12,236 @@
 
     body {
       margin: 0;
-      background: #0f172a;
+      background: #0b1324;
       color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding-bottom: 84px;
     }
 
-    header {
-      background: #1e293b;
-      padding: 14px 18px;
+    .topbar {
+      background: #131f38;
+      border-bottom: 1px solid #24365b;
+      padding: 12px 16px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid #334155;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.1rem;
+    .topbar-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #60a5fa;
     }
 
-    .creator-badge {
-      font-size: 0.85rem;
+    .creator-sub {
+      font-size: 0.78rem;
       color: #93c5fd;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    .user-bar {
+    .user-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .current-user {
-      background: #0f172a;
-      border: 1px solid #475569;
+    .user-pill {
+      background: #0b1324;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
       padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
     }
 
-    button {
-      cursor: pointer;
+    .btn {
       border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      transition: opacity 0.2s ease;
-    }
-
-    button:hover {
-      opacity: 0.9;
-    }
-
-    .btn-primary {
-      background: #2563eb;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
       color: #fff;
+      background: #2563eb;
     }
 
-    .btn-secondary {
-      background: #334155;
-      color: #f8fafc;
-    }
-
-    main {
-      flex: 1;
-      max-width: 900px;
-      width: 100%;
-      margin: 24px auto;
-      padding: 0 16px;
-      display: grid;
-      gap: 20px;
-    }
-
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 20px;
-    }
-
-    .card h2 {
-      margin-top: 0;
-      font-size: 1.05rem;
+    .btn-muted {
+      background: #273754;
       color: #e2e8f0;
     }
 
-    .students-list {
-      list-style: none;
-      padding: 0;
-      margin: 12px 0 0;
+    .container {
+      max-width: 900px;
+      margin: 16px auto;
+      padding: 0 14px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: #131f38;
+      border: 1px solid #24365b;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+
+    .board-box {
+      background: #0d4b33;
+      border: 2px solid #b45309;
+      border-radius: 14px;
+      padding: 18px;
+      line-height: 1.9;
+      font-size: 0.96rem;
+    }
+
+    .board-box p {
+      margin: 0 0 8px;
+    }
+
+    .board-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .row-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
-    .student-chip {
-      background: #0f172a;
-      border: 1px solid #3b82f6;
-      color: #dbeafe;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
+    .info-box {
+      background: #0d1629;
+      border: 1px solid #24365b;
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.8;
+      font-size: 0.92rem;
+      color: #cbd5e1;
     }
 
-    .empty-msg {
-      color: #94a3b8;
-      font-size: 0.9rem;
-      margin: 8px 0 0;
+    .info-box ul {
+      margin: 6px 0 0;
+      padding-right: 18px;
     }
 
-    .modal-backdrop {
+    .teacher-box {
+      background: #0d1629;
+      border: 1px solid #24365b;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .teacher-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: #1e293b;
+      border: 2px solid #3b82f6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .hand-status {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #fbbf24;
+      min-height: 20px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #131f38;
+      border-top: 1px solid #24365b;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn-exit {
+      background: #7f1d1d;
+      border-color: #b91c1c;
+    }
+
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
 
-    .modal-backdrop.active {
+    .modal-bg.active {
       display: flex;
     }
 
-    .modal {
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 14px;
-      padding: 22px;
+    .modal-box {
+      background: #131f38;
+      border: 1px solid #3b82f6;
+      border-radius: 16px;
+      padding: 20px;
       width: 100%;
       max-width: 400px;
     }
 
-    .modal h2 {
+    .modal-box h3 {
       margin: 0 0 8px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
-    .modal p {
-      margin: 0 0 14px;
+    .modal-box p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
       color: #cbd5e1;
-      font-size: 0.9rem;
       line-height: 1.6;
     }
 
-    .modal input {
+    .modal-box input,
+    .modal-box textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #64748b;
-      background: #0f172a;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0b1324;
       color: #f8fafc;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
     }
 
     .modal-actions {
@@ -180,166 +250,296 @@
       gap: 8px;
     }
 
-    footer {
+    .users-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .user-tag {
+      background: #0b1324;
+      border: 1px solid #3b82f6;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    .footer-note {
       text-align: center;
-      padding: 14px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #94a3b8;
-      border-top: 1px solid #1e293b;
+      padding: 8px 0 4px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>کلاس آنلاین</h1>
-      <div class="creator-badge">سازنده: سید علیرضا رضوی</div>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">کلاس آنلاین ویژه روزهای تعطیل 🏫</div>
+      <div class="creator-sub">سازنده: سید علیرضا رضوی</div>
     </div>
-    <div class="user-bar">
-      <div class="current-user">دانش‌آموز فعلی: <strong id="currentStudentName">وارد نشده</strong></div>
-      <button type="button" class="btn-secondary" id="changeNameBtn">تغییر نام</button>
+    <div class="user-controls">
+      <span class="user-pill" id="activeUserBadge">دانش‌آموز: مهمان</span>
+      <button type="button" class="btn btn-muted" id="openNameModalBtn">تغییر نام</button>
     </div>
   </header>
 
-  <main>
+  <main class="container">
     <section class="card">
-      <h2 id="welcomeHeading">خوش آمدید!</h2>
-      <p id="welcomeText">لطفاً نام دلخواه خود را وارد کنید تا وارد کلاس شوید.</p>
+      <h2 class="card-title">۱. تخته کلاس</h2>
+      <div class="board-box">
+        <p><strong>موضوع درس امروز:</strong> چرخه آب در طبیعت و آزمایش تصفیه آب</p>
+        <p><strong>تکلیف روز تعطیل:</strong> مراحل تبخیر، تقطیر و بارش را با مثال توضیح دهید.</p>
+      </div>
     </section>
 
     <section class="card">
-      <h2>حاضران و کاربران ثبت‌شده در این مرورگر</h2>
-      <ul class="students-list" id="studentsList"></ul>
-      <p class="empty-msg" id="emptyMsg">هنوز هیچ نامی ثبت نشده است.</p>
+      <h2 class="card-title">۲. ویرابوک و شرکت آب</h2>
+      <div class="row-actions">
+        <button type="button" class="btn" id="virabookBtn">ویرابوک 📘</button>
+        <button type="button" class="btn btn-muted" id="waterLabBtn">شرکت آب و آزمایشگاه علوم 💧</button>
+      </div>
+      <div class="info-box" id="resourceBox">
+        <strong>کتاب و جزوه ویرابوک:</strong>
+        <ul>
+          <li>فصل اول: شناخت منابع آب و اهمیت صرفه‌جویی</li>
+          <li>تمرین تعاملی: مراحل گردش آب را مرتب کنید.</li>
+        </ul>
+      </div>
     </section>
+
+    <section class="card">
+      <h2 class="card-title">۳. تصویر و صدای معلم</h2>
+      <div class="teacher-box">
+        <div class="teacher-avatar">👨‍🏫</div>
+        <div>معلم در حال توضیح چرخه آب است.</div>
+        <div class="hand-status" id="handStatusText"></div>
+      </div>
+    </section>
+
+    <div class="footer-note">طراحی و ساخت: سید علیرضا رضوی</div>
   </main>
 
-  <footer>
-    طراحی و ساخت: سید علیرضا رضوی
-  </footer>
+  <nav class="bottom-bar">
+    <button type="button" class="nav-btn" id="usersNavBtn"><span>👥</span><span>کاربران</span></button>
+    <button type="button" class="nav-btn" id="chatNavBtn"><span>💬</span><span>پیام‌ها</span></button>
+    <button type="button" class="nav-btn" id="settingsNavBtn"><span>⚙️</span><span>تنظیمات</span></button>
+    <button type="button" class="nav-btn" id="raiseHandBtn"><span>✋</span><span>بالا بردن دست</span></button>
+    <button type="button" class="nav-btn nav-btn-exit" id="exitRoomBtn"><span>🚪</span><span>خروج از اتاق</span></button>
+  </nav>
 
-  <div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
-      <h2 id="modalTitle">ورود به کلاس آنلاین</h2>
-      <p>نام دلخواه خود را بنویسید (نیازی به انتخاب از لیست آماده نیست):</p>
+  <!-- مودال دریافت نام دلخواه در بدو ورود -->
+  <div class="modal-bg" id="nameModal">
+    <div class="modal-box">
+      <h3>ورود به کلاس آنلاین</h3>
+      <p>نام دلخواه خود را وارد کنید تا در کلاس ثبت شود (سازنده: سید علیرضا رضوی):</p>
       <form id="nameForm">
-        <input
-          type="text"
-          id="studentNameInput"
-          placeholder="مثلاً: علی رضایی"
-          maxlength="40"
-          required
-        />
+        <input type="text" id="studentNameInput" placeholder="نام و نام خانوادگی یا نام دلخواه..." maxlength="40" required />
         <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="cancelModalBtn">بستن</button>
-          <button type="submit" class="btn-primary">ورود و ذخیره</button>
+          <button type="submit" class="btn">ورود به کلاس</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const CURRENT_USER_KEY = "kelase_virabook_current_student";
-    const STUDENTS_LIST_KEY = "kelase_virabook_students_list";
+  <!-- مودال عمومی برای کاربران / پیام‌ها / تنظیمات -->
+  <div class="modal-bg" id="infoModal">
+    <div class="modal-box">
+      <h3 id="infoModalTitle">اطلاعات</h3>
+      <div id="infoModalBody"></div>
+      <div class="modal-actions" style="margin-top: 14px;">
+        <button type="button" class="btn btn-muted" id="closeInfoModalBtn">بستن</button>
+      </div>
+    </div>
+  </div>
 
+  <script>
+    const CURRENT_NAME_KEY = "kelase_virabook_student_name";
+    const USERS_KEY = "kelase_virabook_users";
+    const MESSAGES_KEY = "kelase_virabook_messages";
+
+    const activeUserBadge = document.getElementById("activeUserBadge");
+    const openNameModalBtn = document.getElementById("openNameModalBtn");
     const nameModal = document.getElementById("nameModal");
     const nameForm = document.getElementById("nameForm");
     const studentNameInput = document.getElementById("studentNameInput");
-    const changeNameBtn = document.getElementById("changeNameBtn");
-    const cancelModalBtn = document.getElementById("cancelModalBtn");
-    const currentStudentNameEl = document.getElementById("currentStudentName");
-    const welcomeHeadingEl = document.getElementById("welcomeHeading");
-    const welcomeTextEl = document.getElementById("welcomeText");
-    const studentsListEl = document.getElementById("studentsList");
-    const emptyMsgEl = document.getElementById("emptyMsg");
+    const handStatusText = document.getElementById("handStatusText");
+    const resourceBox = document.getElementById("resourceBox");
 
-    function getSavedStudents() {
+    const infoModal = document.getElementById("infoModal");
+    const infoModalTitle = document.getElementById("infoModalTitle");
+    const infoModalBody = document.getElementById("infoModalBody");
+    const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
+
+    function loadArray(key) {
       try {
-        const raw = localStorage.getItem(STUDENTS_LIST_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
       } catch {
         return [];
       }
     }
 
-    function saveStudents(list) {
-      localStorage.setItem(STUDENTS_LIST_KEY, JSON.stringify(list));
+    function saveArray(key, arr) {
+      localStorage.setItem(key, JSON.stringify(arr));
     }
 
-    function renderUI() {
-      const currentName = (localStorage.getItem(CURRENT_USER_KEY) || "").trim();
-      const students = getSavedStudents();
-
-      if (currentName) {
-        currentStudentNameEl.textContent = currentName;
-        welcomeHeadingEl.textContent = `سلام ${currentName} عزیز، به کلاس آنلاین خوش آمدید!`;
-        welcomeTextEl.textContent = "نام شما ذخیره شد. هر زمان بخواهید می‌توانید از دکمه «تغییر نام» نام خود را عوض کنید.";
-      } else {
-        currentStudentNameEl.textContent = "وارد نشده";
-        welcomeHeadingEl.textContent = "خوش آمدید!";
-        welcomeTextEl.textContent = "برای ورود به کلاس، نام دلخواه خود را وارد کنید.";
-      }
-
-      studentsListEl.innerHTML = "";
-      if (students.length > 0) {
-        emptyMsgEl.style.display = "none";
-        students.forEach((name) => {
-          const li = document.createElement("li");
-          li.className = "student-chip";
-          li.textContent = name;
-          studentsListEl.appendChild(li);
-        });
-      } else {
-        emptyMsgEl.style.display = "block";
-      }
+    function getCurrentName() {
+      return (localStorage.getItem(CURRENT_NAME_KEY) || "").trim();
     }
 
-    function openModal(prefillName = "") {
-      studentNameInput.value = prefillName;
+    function registerUserName(name) {
+      const clean = name.trim();
+      if (!clean) return;
+      localStorage.setItem(CURRENT_NAME_KEY, clean);
+      const users = loadArray(USERS_KEY);
+      if (!users.includes(clean)) {
+        users.push(clean);
+        saveArray(USERS_KEY, users);
+      }
+      renderStudentHeader();
+    }
+
+    function renderStudentHeader() {
+      const name = getCurrentName();
+      activeUserBadge.textContent = name ? `دانش‌آموز: ${name}` : "دانش‌آموز: مهمان";
+    }
+
+    function openNameModal(prefill = "") {
+      studentNameInput.value = prefill;
       nameModal.classList.add("active");
       setTimeout(() => studentNameInput.focus(), 50);
     }
 
-    function closeModal() {
+    function closeNameModal() {
       nameModal.classList.remove("active");
     }
 
-    nameForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const cleanName = studentNameInput.value.trim();
-      if (!cleanName) return;
+    function openInfoModal(title, htmlContent) {
+      infoModalTitle.textContent = title;
+      infoModalBody.innerHTML = htmlContent;
+      infoModal.classList.add("active");
+    }
 
-      localStorage.setItem(CURRENT_USER_KEY, cleanName);
-
-      const students = getSavedStudents();
-      if (!students.includes(cleanName)) {
-        students.push(cleanName);
-        saveStudents(students);
-      }
-
-      renderUI();
-      closeModal();
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = studentNameInput.value.trim();
+      if (!val) return;
+      registerUserName(val);
+      closeNameModal();
     });
 
-    changeNameBtn.addEventListener("click", () => {
-      const currentName = localStorage.getItem(CURRENT_USER_KEY) || "";
-      openModal(currentName);
+    openNameModalBtn.addEventListener("click", () => {
+      openNameModal(getCurrentName());
     });
 
-    cancelModalBtn.addEventListener("click", () => {
-      closeModal();
+    closeInfoModalBtn.addEventListener("click", () => {
+      infoModal.classList.remove("active");
     });
 
-    nameModal.addEventListener("click", (event) => {
-      if (event.target === nameModal) {
-        closeModal();
-      }
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.remove("active");
     });
 
-    renderUI();
-    if (!(localStorage.getItem(CURRENT_USER_KEY) || "").trim()) {
-      openModal();
+    document.getElementById("virabookBtn").addEventListener("click", () => {
+      resourceBox.innerHTML = `
+        <strong>کتاب و جزوه ویرابوک:</strong>
+        <ul>
+          <li>فصل اول: شناخت منابع آب و اهمیت صرفه‌جویی</li>
+          <li>تمرین تعاملی: مراحل گردش آب را مرتب کنید.</li>
+        </ul>
+      `;
+    });
+
+    document.getElementById("waterLabBtn").addEventListener("click", () => {
+      resourceBox.innerHTML = `
+        <strong>شرکت آب و آزمایشگاه علوم:</strong>
+        <ul>
+          <li>آزمایش تصفیه آب با شن، ماسه و زغال فعال</li>
+          <li>بررسی شفافیت آب قبل و بعد از فیلترسازی</li>
+        </ul>
+      `;
+    });
+
+    document.getElementById("raiseHandBtn").addEventListener("click", () => {
+      const name = getCurrentName() || "دانش‌آموز";
+      handStatusText.textContent = `✋ ${name} دست خود را بالا برد.`;
+    });
+
+    document.getElementById("usersNavBtn").addEventListener("click", () => {
+      const users = loadArray(USERS_KEY);
+      const chips = users.length
+        ? users.map((u) => `<span class="user-tag">${u}</span>`).join("")
+        : "<p>هنوز کاربری ثبت نشده است.</p>";
+      openInfoModal("کاربران حاضر در کلاس", `<div class="users-list">${chips}</div>`);
+    });
+
+    document.getElementById("chatNavBtn").addEventListener("click", () => {
+      const msgs = loadArray(MESSAGES_KEY);
+      const listHtml = msgs.length
+        ? msgs.map((m) => `<p><strong>${m.sender}:</strong> ${m.text}</p>`).join("")
+        : "<p>هنوز پیامی ارسال نشده است.</p>";
+
+      openInfoModal(
+        "پیام‌های کلاس",
+        `
+          <div style="max-height:180px;overflow:auto;margin-bottom:10px;">${listHtml}</div>
+          <input type="text" id="chatInput" placeholder="پیام خود را بنویسید..." />
+          <button type="button" class="btn" id="sendChatBtn">ارسال پیام</button>
+        `
+      );
+
+      setTimeout(() => {
+        const sendBtn = document.getElementById("sendChatBtn");
+        const chatInput = document.getElementById("chatInput");
+        if (sendBtn && chatInput) {
+          sendBtn.addEventListener("click", () => {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            const sender = getCurrentName() || "مهمان";
+            const updated = loadArray(MESSAGES_KEY);
+            updated.push({ sender, text });
+            saveArray(MESSAGES_KEY, updated);
+            openInfoModal(
+              "پیام‌های کلاس",
+              updated.map((m) => `<p><strong>${m.sender}:</strong> ${m.text}</p>`).join("")
+            );
+          });
+        }
+      }, 30);
+    });
+
+    document.getElementById("settingsNavBtn").addEventListener("click", () => {
+      openInfoModal(
+        "تنظیمات کلاس",
+        `
+          <p><strong>سازنده:</strong> سید علیرضا رضوی</p>
+          <p><strong>نام فعلی:</strong> ${getCurrentName() || "ثبت نشده"}</p>
+          <button type="button" class="btn" id="modalChangeNameBtn">تغییر نام دانش‌آموز</button>
+        `
+      );
+      setTimeout(() => {
+        const btn = document.getElementById("modalChangeNameBtn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            infoModal.classList.remove("active");
+            openNameModal(getCurrentName());
+          });
+        }
+      }, 30);
+    });
+
+    document.getElementById("exitRoomBtn").addEventListener("click", () => {
+      localStorage.removeItem(CURRENT_NAME_KEY);
+      renderStudentHeader();
+      handStatusText.textContent = "";
+      openNameModal("");
+    });
+
+    renderStudentHeader();
+    if (!getCurrentName()) {
+      openNameModal("");
     }
   </script>
 </body>

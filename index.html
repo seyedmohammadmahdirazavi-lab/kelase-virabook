@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کلاس آنلاین ویژه روزهای تعطیل — پنل دانش‌آموز</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Tahoma, "Vazirmatn", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #1e293b;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+    .brand {
+      font-weight: bold;
+      font-size: 1rem;
+      color: #38bdf8;
+    }
+    .student-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+    }
+    .avatar-picker {
+      background: #1e293b;
+      padding: 10px 16px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .avatar-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+    .avatar-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: bold;
+    }
+    .top-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 12px;
+      padding-bottom: 76px;
+    }
+    @media (max-width: 850px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: #7dd3fc;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+    .board-box {
+      background: #064e3b;
+      color: #ecfdf5;
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 170px;
+      border: 3px solid #92400e;
+      line-height: 1.8;
+    }
+    .tab-row {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .content-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 140px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+    .teacher-stream {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      border: 1px dashed #475569;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #020617;
+      border-top: 1px solid #334155;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px;
+      gap: 6px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .nav-btn.exit {
+      background: #7f1d1d;
+      border-color: #ef4444;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-card h3 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+    .close-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      cursor: pointer;
+    }
+    input, button.send-msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+    }
+    button.send-msg {
+      background: #16a34a;
+      border-color: #22c55e;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🏫 کلاس آنلاین ویژه روزهای تعطیل</div>
+    <div class="student-badge">
+      <span id="currentAvatarIcon">🧽</span>
+      <span id="currentAvatarName">باب اسفنجی</span>
+      <span id="handStatus"></span>
+    </div>
+  </header>
+
+  <div class="avatar-picker" id="avatarPicker">
+    <span style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">انتخاب شخصیت:</span>
+  </div>
+
+  <main class="top-grid">
+    <!-- بخش ۱: تخته -->
+    <section class="panel">
+      <h2>۱. تخته کلاس</h2>
+      <div class="board-box" id="whiteboard">
+        <strong>موضوع درس امروز:</strong> چرخه آب در طبیعت و آزمایش تصفیه آب<br />
+        <strong>تکلیف روز تعطیل:</strong> مراحل تبخیر، تقطیر و بارش را با مثال توضیح دهید.
+      </div>
+    </section>
+
+    <!-- بخش ۲: ویرابوک / شرکت آب -->
+    <section class="panel">
+      <h2>۲. ویرابوک و شرکت آب</h2>
+      <div class="tab-row">
+        <button class="tab-btn active" id="btnVirabook" onclick="switchResource('virabook')">📘 ویرابوک</button>
+        <button class="tab-btn" id="btnWaterCo" onclick="switchResource('water')">💧 شرکت آب و آزمایشگاه علوم</button>
+      </div>
+      <div class="content-box" id="resourceContent">
+        <strong>کتاب و جزوه ویرابوک:</strong><br />
+        • فصل اول: شناخت منابع آب و اهمیت صرفه‌جویی<br />
+        • تمرین تعاملی: مراحل گردش آب را مرتب کنید.
+      </div>
+    </section>
+
+    <!-- بخش ۳: تصویر / صدای معلم -->
+    <section class="panel">
+      <h2>۳. تصویر و صدای معلم</h2>
+      <div class="teacher-stream">
+        <div style="font-size:2.4rem;">👨‍🏫</div>
+        <div><strong>استاد کلاس آنلاین</strong></div>
+        <div style="font-size:0.85rem;color:#94a3b8;">پخش زنده صدا و تصویر در حال اجراست</div>
+        <div style="font-size:0.8rem;color:#4ade80;">● متصل به اتاق درس</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نوار ۵ قسمتی پایین -->
+  <nav class="bottom-bar">
+    <button class="nav-btn" onclick="openModal('users')">👥 کاربران</button>
+    <button class="nav-btn" onclick="openModal('messages')">💬 پیام‌ها</button>
+    <button class="nav-btn" onclick="openModal('settings')">⚙️ تنظیمات</button>
+    <button class="nav-btn" id="raiseHandBtn" onclick="toggleHand()">✋ بالا بردن دست</button>
+    <button class="nav-btn exit" onclick="openModal('exit')">🚪 خروج از اتاق</button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    const characters = [
+      { name: "باب اسفنجی", icon: "🧽" },
+      { name: "پاتریک", icon: "⭐" },
+      { name: "اختاپوس", icon: "🐙" },
+      { name: "آقای خرچنگ", icon: "🦀" },
+      { name: "دیپر", icon: "🧢" },
+      { name: "میبل", icon: "🌈" },
+      { name: "عمو استن", icon: "🎩" },
+      { name: "السا", icon: "❄️" },
+      { name: "مینیون", icon: "💛" },
+      { name: "شرک", icon: "👹" }
+    ];
+
+    let selectedChar = characters[0];
+    let handRaised = false;
+    const chatMessages = [
+      { sender: "معلم", text: "سلام به همه بچه‌ها! خوش اومدید به کلاس روز تعطیل." },
+      { sender: "دیپر", text: "سلام استاد، آزمایش شرکت آب خیلی جالبه!" }
+    ];
+
+    const pickerEl = document.getElementById("avatarPicker");
+    characters.forEach((char, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "avatar-btn" + (idx === 0 ? " active" : "");
+      btn.textContent = `${char.icon} ${char.name}`;
+      btn.onclick = () => selectCharacter(idx, btn);
+      pickerEl.appendChild(btn);
+    });
+
+    function selectCharacter(idx, btnEl) {
+      selectedChar = characters[idx];
+      document.getElementById("currentAvatarIcon").textContent = selectedChar.icon;
+      document.getElementById("currentAvatarName").textContent = selectedChar.name;
+      document.querySelectorAll(".avatar-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+
+    function switchResource(type) {
+      const btnV = document.getElementById("btnVirabook");
+      const btnW = document.getElementById("btnWaterCo");
+      const box = document.getElementById("resourceContent");
+
+      if (type === "virabook") {
+        btnV.classList.add("active");
+        btnW.classList.remove("active");
+        box.innerHTML = `
+          <strong>کتاب و جزوه ویرابوک:</strong><br />
+          • فصل اول: شناخت منابع آب و اهمیت صرفه‌جویی<br />
+          • تمرین تعاملی: مراحل گردش آب را مرتب کنید.
+        `;
+      } else {
+        btnW.classList.add("active");
+        btnV.classList.remove("active");
+        box.innerHTML = `
+          <strong>شرکت آب و آزمایشگاه علوم:</strong><br />
+          • آزمایش مجازی: تصفیه آب گل‌آلود با شن، ماسه و زغال فعال<br />
+          • سنجش شفافیت و سلامت آب در آزمایشگاه مدرسه.
+        `;
+      }
+    }
+
+    function toggleHand() {
+      handRaised = !handRaised;
+      const statusEl = document.getElementById("handStatus");
+      const btnEl = document.getElementById("raiseHandBtn");
+      statusEl.textContent = handRaised ? "✋ دست بالا" : "";
+      btnEl.textContent = handRaised ? "👇 پایین آوردن دست" : "✋ بالا بردن دست";
+    }
+
+    function openModal(section) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const card = document.getElementById("modalCard");
+
+      if (section === "users") {
+        card.innerHTML = `
+          <h3>👥 کاربران حاضر در کلاس</h3>
+          <p>👨‍🏫 معلم (میزبان کلاس)</p>
+          ${characters.map(c => `<p>${c.icon} ${c.name}</p>`).join("")}
+          <button class="close-btn" onclick="closeModal()">بستن</button>
+        `;
+      } else if (section === "messages") {
+        card.innerHTML = `
+          <h3>💬 پیام‌های کلاس</h3>
+          <div id="msgList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+            ${chatMessages.map(m => `<div style="background:#0f172a;padding:8px;border-radius:8px;font-size:0.85rem;"><strong>${m.sender}:</strong> ${m.text}</div>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="msgInput" type="text" placeholder="پیام بنویسید..." style="flex:1;" />
+            <button class="send-msg" onclick="sendMessage()">ارسال</button>
+          </div>
+          <button class="close-btn" onclick="closeModal()">بستن</button>
+        `;
+      } else if (section === "settings") {
+        card.innerHTML = `
+          <h3>⚙️ تنظیمات پنل دانش‌آموز</h3>
+          <p style="font-size:0.9rem;color:#cbd5e1;">شخصیت فعلی: ${selectedChar.icon} ${selectedChar.name}</p>
+          <p style="font-size:0.85rem;color:#94a3b8;">برای تغییر شخصیت می‌توانید از نوار بالای صفحه انتخاب کنید.</p>
+          <button class="close-btn" onclick="closeModal()">بستن</button>
+        `;
+      } else if (section === "exit") {
+        card.innerHTML = `
+          <h3>🚪 خروج از اتاق</h3>
+          <p style="font-size:0.9rem;color:#fca5a5;">آیا مطمئنید می‌خواهید از کلاس آنلاین خارج شوید؟</p>
+          <button class="close-btn" style="background:#dc2626;" onclick="document.body.innerHTML='<div style=\\'padding:40px;text-align:center;color:#fff;\\'><h2>از کلاس خارج شدید</h2><p>خسته نباشید!</p></div>'">تایید خروج</button>
+          <button class="close-btn" style="background:#475569;" onclick="closeModal()">انصراف</button>
+        `;
+      }
+
+      backdrop.classList.add("show");
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      chatMessages.push({ sender: `${selectedChar.icon} ${selectedChar.name}`, text });
+      openModal("messages");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+  </script>
+</body>
+  </html>

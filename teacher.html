@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل معلم — کلاس آنلاین ویژه روزهای تعطیل</title>
+  <title>پنل معلم — کلاس آنلاین</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,359 +14,381 @@
       margin: 0;
       background: #0b1324;
       color: #f8fafc;
-      padding-bottom: 40px;
+      padding: 14px;
     }
 
-    .topbar {
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    header {
       background: #131f38;
-      border-bottom: 1px solid #24365b;
+      border: 1px solid #24365b;
+      border-radius: 14px;
       padding: 12px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
       flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      gap: 10px;
     }
 
-    .topbar-title {
+    header h1 {
+      margin: 0;
       font-size: 1.05rem;
-      font-weight: bold;
       color: #38bdf8;
     }
 
-    .creator-sub {
-      font-size: 0.78rem;
+    .creator {
+      font-size: 0.8rem;
       color: #93c5fd;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
-    .top-actions {
+    .card {
+      background: #131f38;
+      border: 1px solid #24365b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: #93c5fd;
+    }
+
+    .chat-box {
+      background: #0b1324;
+      border: 1px solid #24365b;
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #172544;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .msg:last-child {
+      margin-bottom: 0;
+    }
+
+    .row {
       display: flex;
-      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
-    .badge-teacher {
-      background: #064e3b;
-      border: 1px solid #10b981;
-      color: #d1fae5;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: bold;
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1324;
+      color: #fff;
+      font-size: 0.9rem;
     }
 
-    .btn {
+    button, .file-label {
       border: none;
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 9px 13px;
+      font-size: 0.86rem;
       cursor: pointer;
       color: #fff;
       background: #2563eb;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
     }
 
-    .btn-success {
-      background: #059669;
-    }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-gray { background: #334155; }
 
-    .btn-muted {
-      background: #273754;
-      color: #e2e8f0;
-    }
-
-    .btn-danger {
-      background: #991b1b;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 16px auto;
-      padding: 0 14px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .card {
-      background: #131f38;
-      border: 1px solid #24365b;
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      color: #93c5fd;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    input[type="text"],
-    textarea {
+    canvas {
       width: 100%;
-      padding: 10px 12px;
+      height: 270px;
+      background: #ffffff;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0b1324;
-      color: #f8fafc;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
+      border: 2px solid #3b82f6;
+      touch-action: none;
+      display: block;
     }
 
-    textarea {
-      min-height: 84px;
-      resize: vertical;
+    .status {
+      font-size: 0.84rem;
+      color: #fbbf24;
+      margin-top: 8px;
     }
 
-    .row-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-msg {
+    .book-preview {
       margin-top: 10px;
-      font-size: 0.85rem;
-      color: #34d399;
-      min-height: 20px;
-    }
-
-    .users-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .user-tag {
-      background: #0b1324;
-      border: 1px solid #3b82f6;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-    }
-
-    .msg-box {
+      text-align: center;
       background: #0b1324;
       border: 1px solid #24365b;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
+      padding: 10px;
     }
 
-    .footer-note {
+    .book-preview img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      display: none;
+      margin: 0 auto;
+    }
+
+    footer {
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #94a3b8;
-      padding: 8px 0 4px;
+      padding: 6px;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <div class="topbar-title">پنل معلم — کلاس آنلاین ویژه روزهای تعطیل 👨‍🏫</div>
-      <div class="creator-sub">سازنده: سید علیرضا رضوی</div>
-    </div>
-    <div class="top-actions">
-      <span class="badge-teacher" id="teacherNameBadge">معلم: سید علیرضا رضوی</span>
-      <a href="index.html" class="btn btn-muted">مشاهده نمای دانش‌آموز</a>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="card">
-      <h2 class="card-title">۱. تنظیم نام معلم و تخته کلاس</h2>
-      <form id="boardForm">
-        <label for="teacherNameInput">نام معلم</label>
-        <input type="text" id="teacherNameInput" value="سید علیرضا رضوی" maxlength="50" required />
-
-        <label for="lessonTopicInput">موضوع درس امروز</label>
-        <input
-          type="text"
-          id="lessonTopicInput"
-          value="چرخه آب در طبیعت و آزمایش تصفیه آب"
-          required
-        />
-
-        <label for="homeworkInput">تکلیف روز تعطیل</label>
-        <textarea id="homeworkInput" required>مراحل تبخیر، تقطیر و بارش را با مثال توضیح دهید.</textarea>
-
-        <div class="row-actions">
-          <button type="submit" class="btn btn-success">ذخیره تغییرات تخته</button>
-          <button type="button" class="btn btn-muted" id="resetBoardBtn">بازگردانی متن پیش‌فرض</button>
-        </div>
-        <div class="status-msg" id="boardStatus"></div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">۲. وضعیت تدریس و تصویر/صدای معلم</h2>
-      <label for="liveNoteInput">اعلام یا توضیح زنده معلم برای کلاس</label>
-      <input
-        type="text"
-        id="liveNoteInput"
-        value="معلم در حال توضیح چرخه آب است."
-      />
-      <div class="row-actions">
-        <button type="button" class="btn" id="saveLiveNoteBtn">به‌روزرسانی وضعیت کلاس</button>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>پنل معلم — کلاس آنلاین</h1>
+        <div class="creator">سازنده: سید علیرضا رضوی</div>
       </div>
-      <div class="status-msg" id="liveStatus"></div>
-    </section>
+      <a href="index.html" class="btn-gray">نمای دانش‌آموز</a>
+    </header>
 
+    <!-- ۱. پیام‌ها -->
     <section class="card">
-      <h2 class="card-title">۳. لیست دانش‌آموزان ثبت‌شده</h2>
-      <div class="users-list" id="teacherUsersList"></div>
-      <div class="row-actions" style="margin-top: 12px;">
-        <button type="button" class="btn btn-danger" id="clearUsersBtn">پاک کردن لیست کاربران</button>
+      <h2>۱. پیام‌های دانش‌آموزان و کلاس</h2>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input type="text" id="replyInput" placeholder="جواب یا پیام معلم را بنویسید..." />
+        <button type="button" class="btn-green" id="sendReplyBtn">ارسال</button>
       </div>
     </section>
 
+    <!-- ۲. تخته وایت‌برد -->
     <section class="card">
-      <h2 class="card-title">۴. پیام‌های دانش‌آموزان و ارسال پیام معلم</h2>
-      <div id="teacherMessagesList"></div>
-      <label for="teacherReplyInput" style="margin-top: 10px;">ارسال پیام به عنوان معلم</label>
-      <input type="text" id="teacherReplyInput" placeholder="تذکر یا توضیح جدید برای کلاس بنویسید..." />
-      <button type="button" class="btn btn-success" id="sendTeacherMsgBtn">ارسال پیام معلم</button>
+      <h2>۲. تخته وایت‌برد</h2>
+      <div class="row" style="margin-bottom: 10px;">
+        <input type="color" id="penColor" value="#0f172a" />
+        <button type="button" class="btn-gray" id="clearBoardBtn">پاک کردن تخته</button>
+      </div>
+      <canvas id="whiteboard"></canvas>
     </section>
 
-    <div class="footer-note">طراحی و ساخت: سید علیرضا رضوی</div>
-  </main>
+    <!-- ۳. صدای معلم -->
+    <section class="card">
+      <h2>۳. صدای معلم</h2>
+      <div class="row">
+        <button type="button" class="btn-green" id="micOnBtn">🎙️ وصل کردن میکروفون</button>
+        <button type="button" class="btn-red" id="micOffBtn" disabled>🔇 قطع میکروفون</button>
+      </div>
+      <div class="status" id="micStatus">میکروفون قطع است.</div>
+    </section>
+
+    <!-- ۴. تصویر صفحه کتاب -->
+    <section class="card">
+      <h2>۴. تصویر صفحه کتاب</h2>
+      <div class="row">
+        <label class="file-label" for="bookFileInput">
+          📖 انتخاب عکس صفحه کتاب
+        </label>
+        <input type="file" id="bookFileInput" accept="image/*" style="display:none;" />
+        <button type="button" class="btn-gray" id="removeBookBtn">حذف تصویر</button>
+      </div>
+      <div class="book-preview">
+        <img id="bookImage" alt="صفحه کتاب" />
+        <div id="noBookText" style="color:#94a3b8;font-size:0.86rem;">هنوز تصویر صفحه کتاب انتخاب نشده است.</div>
+      </div>
+    </section>
+
+    <footer>طراحی و ساخت: سید علیرضا رضوی</footer>
+  </div>
 
   <script>
-    const TEACHER_CONFIG_KEY = "kelase_virabook_teacher_config";
-    const USERS_KEY = "kelase_virabook_users";
-    const MESSAGES_KEY = "kelase_virabook_messages";
+    const MSG_KEY = "kelase_virabook_messages";
+    const BOOK_KEY = "kelase_virabook_book_page";
 
-    const defaultConfig = {
-      teacherName: "سید علیرضا رضوی",
-      lessonTopic: "چرخه آب در طبیعت و آزمایش تصفیه آب",
-      homework: "مراحل تبخیر، تقطیر و بارش را با مثال توضیح دهید.",
-      liveNote: "معلم در حال توضیح چرخه آب است."
-    };
+    // پیام‌ها
+    const chatBox = document.getElementById("chatBox");
+    const replyInput = document.getElementById("replyInput");
+    const sendReplyBtn = document.getElementById("sendReplyBtn");
 
-    const teacherNameBadge = document.getElementById("teacherNameBadge");
-    const teacherNameInput = document.getElementById("teacherNameInput");
-    const lessonTopicInput = document.getElementById("lessonTopicInput");
-    const homeworkInput = document.getElementById("homeworkInput");
-    const liveNoteInput = document.getElementById("liveNoteInput");
-    const boardForm = document.getElementById("boardForm");
-    const resetBoardBtn = document.getElementById("resetBoardBtn");
-    const saveLiveNoteBtn = document.getElementById("saveLiveNoteBtn");
-    const boardStatus = document.getElementById("boardStatus");
-    const liveStatus = document.getElementById("liveStatus");
-    const teacherUsersList = document.getElementById("teacherUsersList");
-    const clearUsersBtn = document.getElementById("clearUsersBtn");
-    const teacherMessagesList = document.getElementById("teacherMessagesList");
-    const teacherReplyInput = document.getElementById("teacherReplyInput");
-    const sendTeacherMsgBtn = document.getElementById("sendTeacherMsgBtn");
-
-    function getConfig() {
+    function loadMessages() {
       try {
-        const saved = JSON.parse(localStorage.getItem(TEACHER_CONFIG_KEY) || "null");
-        return { ...defaultConfig, ...(saved || {}) };
-      } catch {
-        return { ...defaultConfig };
-      }
-    }
-
-    function saveConfig(cfg) {
-      localStorage.setItem(TEACHER_CONFIG_KEY, JSON.stringify(cfg));
-    }
-
-    function loadArray(key) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(arr) ? arr : [];
+        const d = JSON.parse(localStorage.getItem(MSG_KEY) || "[]");
+        return Array.isArray(d) ? d : [];
       } catch {
         return [];
       }
     }
 
-    function saveArray(key, arr) {
-      localStorage.setItem(key, JSON.stringify(arr));
+    function renderMessages() {
+      const msgs = loadMessages();
+      if (!msgs.length) {
+        chatBox.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">هنوز پیامی از دانش‌آموزان نیامده است.</div>';
+        return;
+      }
+      chatBox.innerHTML = msgs
+        .map((m) => `<div class="msg"><strong>${m.sender || "دانش‌آموز"}:</strong> ${m.text}</div>`)
+        .join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function renderAll() {
-      const cfg = getConfig();
-      teacherNameBadge.textContent = `معلم: ${cfg.teacherName}`;
-      teacherNameInput.value = cfg.teacherName;
-      lessonTopicInput.value = cfg.lessonTopic;
-      homeworkInput.value = cfg.homework;
-      liveNoteInput.value = cfg.liveNote;
-
-      const users = loadArray(USERS_KEY);
-      teacherUsersList.innerHTML = users.length
-        ? users.map((u) => `<span class="user-tag">${u}</span>`).join("")
-        : "<span style='color:#94a3b8;font-size:0.88rem;'>هنوز دانش‌آموزی ثبت نشده است.</span>";
-
-      const msgs = loadArray(MESSAGES_KEY);
-      teacherMessagesList.innerHTML = msgs.length
-        ? msgs.map((m) => `<div class="msg-box"><strong>${m.sender}:</strong> ${m.text}</div>`).join("")
-        : "<p style='color:#94a3b8;font-size:0.88rem;'>هنوز پیامی ثبت نشده است.</p>";
-    }
-
-    boardForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const updated = {
-        ...getConfig(),
-        teacherName: teacherNameInput.value.trim() || "سید علیرضا رضوی",
-        lessonTopic: lessonTopicInput.value.trim(),
-        homework: homeworkInput.value.trim()
-      };
-      saveConfig(updated);
-      renderAll();
-      boardStatus.textContent = "تغییرات تخته کلاس و نام معلم ذخیره شد.";
-    });
-
-    resetBoardBtn.addEventListener("click", () => {
-      saveConfig(defaultConfig);
-      renderAll();
-      boardStatus.textContent = "متن پیش‌فرض بازگردانی شد.";
-    });
-
-    saveLiveNoteBtn.addEventListener("click", () => {
-      const updated = {
-        ...getConfig(),
-        liveNote: liveNoteInput.value.trim() || defaultConfig.liveNote
-      };
-      saveConfig(updated);
-      renderAll();
-      liveStatus.textContent = "وضعیت تدریس به‌روزرسانی شد.";
-    });
-
-    clearUsersBtn.addEventListener("click", () => {
-      localStorage.removeItem(USERS_KEY);
-      renderAll();
-    });
-
-    sendTeacherMsgBtn.addEventListener("click", () => {
-      const text = teacherReplyInput.value.trim();
+    sendReplyBtn.addEventListener("click", () => {
+      const text = replyInput.value.trim();
       if (!text) return;
-      const cfg = getConfig();
-      const msgs = loadArray(MESSAGES_KEY);
-      msgs.push({ sender: `${cfg.teacherName} (معلم)`, text });
-      saveArray(MESSAGES_KEY, msgs);
-      teacherReplyInput.value = "";
-      renderAll();
+      const msgs = loadMessages();
+      msgs.push({ sender: "معلم (سید علیرضا رضوی)", text });
+      localStorage.setItem(MSG_KEY, JSON.stringify(msgs));
+      replyInput.value = "";
+      renderMessages();
     });
 
-    renderAll();
+    window.addEventListener("storage", (e) => {
+      if (e.key === MSG_KEY) renderMessages();
+      if (e.key === BOOK_KEY) renderBookImage();
+    });
+
+    // تخته وایت‌برد
+    const canvas = document.getElementById("whiteboard");
+    const ctx = canvas.getContext("2d");
+    const penColor = document.getElementById("penColor");
+    const clearBoardBtn = document.getElementById("clearBoardBtn");
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    let drawing = false;
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.strokeStyle = penColor.value;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+      ctx.closePath();
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    clearBoardBtn.addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    // صدای معلم (وصل و قطع میکروفون)
+    const micOnBtn = document.getElementById("micOnBtn");
+    const micOffBtn = document.getElementById("micOffBtn");
+    const micStatus = document.getElementById("micStatus");
+    let audioStream = null;
+
+    micOnBtn.addEventListener("click", async () => {
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micOnBtn.disabled = true;
+        micOffBtn.disabled = false;
+        micStatus.textContent = "🎙️ میکروفون وصل است و صدای معلم فعال است.";
+      } catch {
+        micStatus.textContent = "دسترسی به میکروفون داده نشد یا مرورگر اجازه نداد.";
+      }
+    });
+
+    micOffBtn.addEventListener("click", () => {
+      if (audioStream) {
+        audioStream.getTracks().forEach((track) => track.stop());
+        audioStream = null;
+      }
+      micOnBtn.disabled = false;
+      micOffBtn.disabled = true;
+      micStatus.textContent = "🔇 میکروفون قطع شد.";
+    });
+
+    // تصویر صفحه کتاب
+    const bookFileInput = document.getElementById("bookFileInput");
+    const bookImage = document.getElementById("bookImage");
+    const noBookText = document.getElementById("noBookText");
+    const removeBookBtn = document.getElementById("removeBookBtn");
+
+    function renderBookImage() {
+      const src = localStorage.getItem(BOOK_KEY);
+      if (src) {
+        bookImage.src = src;
+        bookImage.style.display = "block";
+        noBookText.style.display = "none";
+      } else {
+        bookImage.removeAttribute("src");
+        bookImage.style.display = "none";
+        noBookText.style.display = "block";
+      }
+    }
+
+    bookFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(BOOK_KEY, reader.result);
+        renderBookImage();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeBookBtn.addEventListener("click", () => {
+      localStorage.removeItem(BOOK_KEY);
+      bookFileInput.value = "";
+      renderBookImage();
+    });
+
+    renderMessages();
+    renderBookImage();
   </script>
 </body>
-  </html>
+</html>

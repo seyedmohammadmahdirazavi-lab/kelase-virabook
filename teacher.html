@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>پنل معلم — کلاس آنلاین</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -274,7 +275,7 @@
       <div class="status">هرچه روی این تخته رسم کنید، در تخته دانش‌آموزان نمایش داده می‌شود.</div>
     </section>
 
-    <!-- صدای معلم -->
+    <!-- صدای معلم (WebRTC / PeerJS) -->
     <section class="card">
       <h2>صدای معلم</h2>
       <div class="row">
@@ -320,6 +321,7 @@
     const STUDENT_MIC_KEY = "kelase_virabook_student_mics";
     const TEACHER_MIC_KEY = "kelase_virabook_mic_active";
     const TEACHER_CAM_KEY = "kelase_virabook_cam_active";
+    const TEACHER_PEER_ID = "kelase-virabook-teacher-room-v1";
 
     function readJson(key, fallback) {
       try {
@@ -333,6 +335,51 @@
     function writeJson(key, val) {
       localStorage.setItem(key, JSON.stringify(val));
     }
+
+    // PeerJS برای ارسال صدای میکروفون معلم به دانش‌آموزان
+    let teacherPeer = null;
+    let audioStream = null;
+    let camStream = null;
+    const activeCalls = [];
+
+    function buildOutboundStream() {
+      const tracks = [];
+      if (audioStream) {
+        audioStream.getAudioTracks().forEach((t) => tracks.push(t));
+      }
+      if (camStream) {
+        camStream.getVideoTracks().forEach((t) => tracks.push(t));
+      }
+      return tracks.length ? new MediaStream(tracks) : null;
+    }
+
+    function pushStreamToStudents() {
+      const stream = buildOutboundStream();
+      if (!stream || !teacherPeer) return;
+      // برای تماس‌های جدید در زمان پاسخگویی استفاده می‌شود
+      window.__latestTeacherStream = stream;
+    }
+
+    function initTeacherPeer() {
+      if (typeof Peer === "undefined") return;
+      teacherPeer = new Peer(TEACHER_PEER_ID);
+
+      teacherPeer.on("call", (call) => {
+        const stream = buildOutboundStream();
+        if (stream) {
+          call.answer(stream);
+        } else {
+          call.answer();
+        }
+        activeCalls.push(call);
+      });
+
+      teacherPeer.on("error", (err) => {
+        console.warn("Peer error:", err);
+      });
+    }
+
+    initTeacherPeer();
 
     // کاربران، دست‌ها و باز/بسته کردن صوت دانش‌آموز
     const teacherStudentsList = document.getElementById("teacherStudentsList");
@@ -395,7 +442,6 @@
     const camOffBtn = document.getElementById("camOffBtn");
     const camStatus = document.getElementById("camStatus");
     const teacherCamVideo = document.getElementById("teacherCamVideo");
-    let camStream = null;
 
     camOnBtn.addEventListener("click", async () => {
       try {
@@ -405,6 +451,7 @@
         camOnBtn.disabled = true;
         camOffBtn.disabled = false;
         localStorage.setItem(TEACHER_CAM_KEY, "active");
+        pushStreamToStudents();
         camStatus.textContent = "تصویر آنلاین معلم فعال است.";
       } catch {
         camStatus.textContent = "دسترسی به دوربین داده نشد یا مرورگر اجازه نداد.";
@@ -421,6 +468,7 @@
       camOnBtn.disabled = false;
       camOffBtn.disabled = true;
       localStorage.setItem(TEACHER_CAM_KEY, "off");
+      pushStreamToStudents();
       camStatus.textContent = "تصویر معلم قطع شد.";
     });
 
@@ -502,15 +550,15 @@
     const micOnBtn = document.getElementById("micOnBtn");
     const micOffBtn = document.getElementById("micOffBtn");
     const micStatus = document.getElementById("micStatus");
-    let audioStream = null;
 
     micOnBtn.addEventListener("click", async () => {
       try {
-        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         micOnBtn.disabled = true;
         micOffBtn.disabled = false;
         localStorage.setItem(TEACHER_MIC_KEY, "active");
-        micStatus.textContent = "میکروفون معلم وصل است.";
+        pushStreamToStudents();
+        micStatus.textContent = "میکروفون معلم وصل است و برای دانش‌آموزان آماده پخش است.";
       } catch {
         micStatus.textContent = "دسترسی به میکروفون داده نشد یا مرورگر اجازه نداد.";
       }
@@ -524,6 +572,7 @@
       micOnBtn.disabled = false;
       micOffBtn.disabled = true;
       localStorage.setItem(TEACHER_MIC_KEY, "off");
+      pushStreamToStudents();
       micStatus.textContent = "میکروفون معلم قطع شد.";
     });
 

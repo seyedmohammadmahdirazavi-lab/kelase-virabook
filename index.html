@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>کلاس آنلاین — پنل دانش‌آموز</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -345,7 +346,11 @@
       <h2 class="card-title">صدای معلم و وضعیت من</h2>
       <div class="teacher-box">
         <div id="micStateText">وضعیت صدای معلم: میکروفون قطع است.</div>
-        <div id="myMicPermissionText" style="margin-top:6px;font-size:0.84rem;color:#93c5fd;">
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-green" id="connectAudioBtn">اتصال و شنیدن صدای معلم</button>
+        </div>
+        <audio id="remoteTeacherAudio" autoplay playsinline></audio>
+        <div id="myMicPermissionText" style="margin-top:10px;font-size:0.84rem;color:#93c5fd;">
           وضعیت صوت شما: بسته
         </div>
         <div class="hand-status" id="handStatusText"></div>
@@ -408,6 +413,7 @@
     const HANDS_KEY = "kelase_virabook_raised_hands";
     const STUDENT_MIC_KEY = "kelase_virabook_student_mics";
     const TEACHER_MIC_KEY = "kelase_virabook_mic_active";
+    const TEACHER_PEER_ID = "kelase-virabook-teacher-room-v1";
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const headerAvatar = document.getElementById("headerAvatar");
@@ -423,6 +429,8 @@
     const raiseHandLabel = document.getElementById("raiseHandLabel");
     const micStateText = document.getElementById("micStateText");
     const myMicPermissionText = document.getElementById("myMicPermissionText");
+    const connectAudioBtn = document.getElementById("connectAudioBtn");
+    const remoteTeacherAudio = document.getElementById("remoteTeacherAudio");
 
     const infoModal = document.getElementById("infoModal");
     const infoModalTitle = document.getElementById("infoModalTitle");
@@ -431,6 +439,37 @@
 
     let chosenAvatar = localStorage.getItem(CURRENT_AVATAR_KEY) || "👤";
     let isHandRaised = false;
+    let studentPeer = null;
+
+    function createSilentStream() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const dst = ctx.createMediaStreamDestination();
+      return dst.stream;
+    }
+
+    function connectToTeacherAudio() {
+      if (typeof Peer === "undefined") {
+        micStateText.textContent = "کتابخانه PeerJS بارگذاری نشد.";
+        return;
+      }
+      if (!studentPeer) {
+        studentPeer = new Peer();
+      }
+      studentPeer.on("open", () => {
+        const silent = createSilentStream();
+        const call = studentPeer.call(TEACHER_PEER_ID, silent);
+        if (!call) return;
+        call.on("stream", (remoteStream) => {
+          remoteTeacherAudio.srcObject = remoteStream;
+          remoteTeacherAudio.play().catch(() => {});
+          micStateText.textContent = "وضعیت صدای معلم: متصل و در حال پخش.";
+        });
+      });
+    }
+
+    connectAudioBtn.addEventListener("click", () => {
+      connectToTeacherAudio();
+    });
 
     function readJson(key, fallback) {
       try {
@@ -508,9 +547,11 @@
 
     function renderMicState() {
       const active = localStorage.getItem(TEACHER_MIC_KEY) === "active";
-      micStateText.textContent = active
-        ? "وضعیت صدای معلم: میکروفون وصل است."
-        : "وضعیت صدای معلم: میکروفون قطع است.";
+      if (!remoteTeacherAudio.srcObject) {
+        micStateText.textContent = active
+          ? "وضعیت صدای معلم: میکروفون معلم وصل است (دکمه اتصال صدا را بزنید)."
+          : "وضعیت صدای معلم: میکروفون قطع است.";
+      }
     }
 
     function renderMyMicState() {
@@ -644,54 +685,4 @@
       if (!dataUrl) return;
       const img = new Image();
       img.onload = () => {
-        vCtx.clearRect(0, 0, viewCanvas.width, viewCanvas.height);
-        vCtx.drawImage(img, 0, 0, viewCanvas.width, viewCanvas.height);
-      };
-      img.src = dataUrl;
-    }
-
-    resizeViewCanvas();
-    window.addEventListener("resize", resizeViewCanvas);
-
-    // تصویر صفحه کتاب
-    const studentBookImage = document.getElementById("studentBookImage");
-    const studentNoBookText = document.getElementById("studentNoBookText");
-
-    function renderStudentBook() {
-      const src = localStorage.getItem(BOOK_KEY);
-      if (src) {
-        studentBookImage.src = src;
-        studentBookImage.style.display = "block";
-        studentNoBookText.style.display = "none";
-      } else {
-        studentBookImage.removeAttribute("src");
-        studentBookImage.style.display = "none";
-        studentNoBookText.style.display = "block";
-      }
-    }
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === BOOK_KEY) renderStudentBook();
-      if (e.key === BOARD_KEY) renderTeacherBoard();
-      if (e.key === TEACHER_MIC_KEY) renderMicState();
-      if (e.key === STUDENT_MIC_KEY) renderMyMicState();
-    });
-
-    setInterval(() => {
-      renderTeacherBoard();
-      renderMicState();
-      renderMyMicState();
-    }, 1500);
-
-    setAvatarUI(chosenAvatar);
-    renderStudentHeader();
-    renderStudentBook();
-    renderTeacherBoard();
-    renderMicState();
-    renderMyMicState();
-    if (!getCurrentName()) {
-      openNameModal("");
-    }
-  </script>
-</body>
-</html>
+        vCtx.clearRect(0, 

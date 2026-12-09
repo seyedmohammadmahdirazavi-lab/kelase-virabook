@@ -103,6 +103,7 @@
       padding: 18px;
       line-height: 1.9;
       font-size: 0.96rem;
+      margin-bottom: 14px;
     }
 
     .board-box p {
@@ -111,6 +112,24 @@
 
     .board-box p:last-child {
       margin-bottom: 0;
+    }
+
+    .whiteboard-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    #studentWhiteboard {
+      width: 100%;
+      height: 220px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 2px solid #3b82f6;
+      touch-action: none;
+      display: block;
     }
 
     .row-actions {
@@ -133,6 +152,22 @@
     .info-box ul {
       margin: 6px 0 0;
       padding-right: 18px;
+    }
+
+    .book-box {
+      background: #0d1629;
+      border: 1px solid #24365b;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .book-box img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      display: none;
+      margin: 0 auto;
     }
 
     .teacher-box {
@@ -158,9 +193,10 @@
 
     .hand-status {
       margin-top: 8px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: #fbbf24;
-      min-height: 20px;
+      min-height: 22px;
+      font-weight: bold;
     }
 
     .bottom-bar {
@@ -189,6 +225,11 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
+    }
+
+    .nav-btn.hand-raised {
+      background: #b45309;
+      border-color: #fbbf24;
     }
 
     .nav-btn-exit {
@@ -232,8 +273,7 @@
       line-height: 1.6;
     }
 
-    .modal-box input,
-    .modal-box textarea {
+    .modal-box input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -287,25 +327,36 @@
 
   <main class="container">
     <section class="card">
-      <h2 class="card-title">۱. تخته کلاس</h2>
+      <h2 class="card-title">۱. تخته کلاس و وایت‌برد</h2>
       <div class="board-box">
         <p><strong>موضوع درس امروز:</strong> چرخه آب در طبیعت و آزمایش تصفیه آب</p>
         <p><strong>تکلیف روز تعطیل:</strong> مراحل تبخیر، تقطیر و بارش را با مثال توضیح دهید.</p>
       </div>
+      <div class="whiteboard-controls">
+        <input type="color" id="studentPenColor" value="#0f172a" />
+        <button type="button" class="btn btn-muted" id="clearStudentBoardBtn">پاک کردن وایت‌برد</button>
+      </div>
+      <canvas id="studentWhiteboard"></canvas>
     </section>
 
     <section class="card">
-      <h2 class="card-title">۲. ویرابوک و شرکت آب</h2>
+      <h2 class="card-title">۲. ویرابوک، شرکت آب و تصویر صفحه کتاب</h2>
       <div class="row-actions">
         <button type="button" class="btn" id="virabookBtn">ویرابوک 📘</button>
         <button type="button" class="btn btn-muted" id="waterLabBtn">شرکت آب و آزمایشگاه علوم 💧</button>
       </div>
-      <div class="info-box" id="resourceBox">
+      <div class="info-box" id="resourceBox" style="margin-bottom: 12px;">
         <strong>کتاب و جزوه ویرابوک:</strong>
         <ul>
           <li>فصل اول: شناخت منابع آب و اهمیت صرفه‌جویی</li>
           <li>تمرین تعاملی: مراحل گردش آب را مرتب کنید.</li>
         </ul>
+      </div>
+      <div class="book-box">
+        <img id="studentBookImage" alt="تصویر صفحه کتاب" />
+        <div id="studentNoBookText" style="color:#94a3b8;font-size:0.88rem;">
+          هنوز تصویر صفحه کتاب توسط معلم ارسال نشده است.
+        </div>
       </div>
     </section>
 
@@ -313,7 +364,7 @@
       <h2 class="card-title">۳. تصویر و صدای معلم</h2>
       <div class="teacher-box">
         <div class="teacher-avatar">👨‍🏫</div>
-        <div>معلم در حال توضیح چرخه آب است.</div>
+        <div>معلم: سید علیرضا رضوی</div>
         <div class="hand-status" id="handStatusText"></div>
       </div>
     </section>
@@ -325,11 +376,10 @@
     <button type="button" class="nav-btn" id="usersNavBtn"><span>👥</span><span>کاربران</span></button>
     <button type="button" class="nav-btn" id="chatNavBtn"><span>💬</span><span>پیام‌ها</span></button>
     <button type="button" class="nav-btn" id="settingsNavBtn"><span>⚙️</span><span>تنظیمات</span></button>
-    <button type="button" class="nav-btn" id="raiseHandBtn"><span>✋</span><span>بالا بردن دست</span></button>
+    <button type="button" class="nav-btn" id="raiseHandBtn"><span>✋</span><span id="raiseHandLabel">بالا بردن دست</span></button>
     <button type="button" class="nav-btn nav-btn-exit" id="exitRoomBtn"><span>🚪</span><span>خروج از اتاق</span></button>
   </nav>
 
-  <!-- مودال دریافت نام دلخواه در بدو ورود -->
   <div class="modal-bg" id="nameModal">
     <div class="modal-box">
       <h3>ورود به کلاس آنلاین</h3>
@@ -343,7 +393,6 @@
     </div>
   </div>
 
-  <!-- مودال عمومی برای کاربران / پیام‌ها / تنظیمات -->
   <div class="modal-bg" id="infoModal">
     <div class="modal-box">
       <h3 id="infoModalTitle">اطلاعات</h3>
@@ -358,6 +407,7 @@
     const CURRENT_NAME_KEY = "kelase_virabook_student_name";
     const USERS_KEY = "kelase_virabook_users";
     const MESSAGES_KEY = "kelase_virabook_messages";
+    const BOOK_KEY = "kelase_virabook_book_page";
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const openNameModalBtn = document.getElementById("openNameModalBtn");
@@ -365,12 +415,16 @@
     const nameForm = document.getElementById("nameForm");
     const studentNameInput = document.getElementById("studentNameInput");
     const handStatusText = document.getElementById("handStatusText");
+    const raiseHandBtn = document.getElementById("raiseHandBtn");
+    const raiseHandLabel = document.getElementById("raiseHandLabel");
     const resourceBox = document.getElementById("resourceBox");
 
     const infoModal = document.getElementById("infoModal");
     const infoModalTitle = document.getElementById("infoModalTitle");
     const infoModalBody = document.getElementById("infoModalBody");
     const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
+
+    let isHandRaised = false;
 
     function loadArray(key) {
       try {
@@ -406,6 +460,19 @@
       activeUserBadge.textContent = name ? `دانش‌آموز: ${name}` : "دانش‌آموز: مهمان";
     }
 
+    function updateHandUI() {
+      const name = getCurrentName() || "دانش‌آموز";
+      if (isHandRaised) {
+        raiseHandBtn.classList.add("hand-raised");
+        raiseHandLabel.textContent = "پایین آوردن دست";
+        handStatusText.textContent = `✋ ${name} دست خود را بالا برده است.`;
+      } else {
+        raiseHandBtn.classList.remove("hand-raised");
+        raiseHandLabel.textContent = "بالا بردن دست";
+        handStatusText.textContent = "";
+      }
+    }
+
     function openNameModal(prefill = "") {
       studentNameInput.value = prefill;
       nameModal.classList.add("active");
@@ -428,6 +495,7 @@
       if (!val) return;
       registerUserName(val);
       closeNameModal();
+      if (isHandRaised) updateHandUI();
     });
 
     openNameModalBtn.addEventListener("click", () => {
@@ -462,9 +530,9 @@
       `;
     });
 
-    document.getElementById("raiseHandBtn").addEventListener("click", () => {
-      const name = getCurrentName() || "دانش‌آموز";
-      handStatusText.textContent = `✋ ${name} دست خود را بالا برد.`;
+    raiseHandBtn.addEventListener("click", () => {
+      isHandRaised = !isHandRaised;
+      updateHandUI();
     });
 
     document.getElementById("usersNavBtn").addEventListener("click", () => {
@@ -532,15 +600,96 @@
 
     document.getElementById("exitRoomBtn").addEventListener("click", () => {
       localStorage.removeItem(CURRENT_NAME_KEY);
+      isHandRaised = false;
+      updateHandUI();
       renderStudentHeader();
-      handStatusText.textContent = "";
       openNameModal("");
     });
 
+    // تخته وایت‌برد دانش‌آموز
+    const sCanvas = document.getElementById("studentWhiteboard");
+    const sCtx = sCanvas.getContext("2d");
+    const sPenColor = document.getElementById("studentPenColor");
+    const clearStudentBoardBtn = document.getElementById("clearStudentBoardBtn");
+
+    function resizeStudentCanvas() {
+      const rect = sCanvas.getBoundingClientRect();
+      sCanvas.width = rect.width;
+      sCanvas.height = rect.height;
+      sCtx.lineCap = "round";
+      sCtx.lineJoin = "round";
+      sCtx.lineWidth = 3;
+    }
+    resizeStudentCanvas();
+    window.addEventListener("resize", resizeStudentCanvas);
+
+    let sDrawing = false;
+    function getSPos(e) {
+      const rect = sCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startSDraw(e) {
+      e.preventDefault();
+      sDrawing = true;
+      const pos = getSPos(e);
+      sCtx.beginPath();
+      sCtx.moveTo(pos.x, pos.y);
+    }
+
+    function moveSDraw(e) {
+      if (!sDrawing) return;
+      e.preventDefault();
+      const pos = getSPos(e);
+      sCtx.strokeStyle = sPenColor.value;
+      sCtx.lineTo(pos.x, pos.y);
+      sCtx.stroke();
+    }
+
+    function endSDraw() {
+      sDrawing = false;
+      sCtx.closePath();
+    }
+
+    sCanvas.addEventListener("mousedown", startSDraw);
+    sCanvas.addEventListener("mousemove", moveSDraw);
+    window.addEventListener("mouseup", endSDraw);
+    sCanvas.addEventListener("touchstart", startSDraw, { passive: false });
+    sCanvas.addEventListener("touchmove", moveSDraw, { passive: false });
+    window.addEventListener("touchend", endSDraw);
+
+    clearStudentBoardBtn.addEventListener("click", () => {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+    });
+
+    // تصویر صفحه کتاب ارسال‌شده توسط معلم
+    const studentBookImage = document.getElementById("studentBookImage");
+    const studentNoBookText = document.getElementById("studentNoBookText");
+
+    function renderStudentBook() {
+      const src = localStorage.getItem(BOOK_KEY);
+      if (src) {
+        studentBookImage.src = src;
+        studentBookImage.style.display = "block";
+        studentNoBookText.style.display = "none";
+      } else {
+        studentBookImage.removeAttribute("src");
+        studentBookImage.style.display = "none";
+        studentNoBookText.style.display = "block";
+      }
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === BOOK_KEY) renderStudentBook();
+    });
+
     renderStudentHeader();
+    renderStudentBook();
     if (!getCurrentName()) {
       openNameModal("");
     }
   </script>
 </body>
-</html>
+      </html>

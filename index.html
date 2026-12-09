@@ -120,19 +120,9 @@
       color: #e2e8f0;
     }
 
-    .board-box {
-      background: #0d4b33;
-      border: 2px solid #92400e;
-      border-radius: 12px;
-      padding: 14px;
-      line-height: 1.85;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-    }
-
     #studentViewBoard {
       width: 100%;
-      height: 250px;
+      height: 260px;
       background: #ffffff;
       border-radius: 12px;
       border: 2px solid #334155;
@@ -337,11 +327,8 @@
   <main class="container">
     <section class="card">
       <h2 class="card-title">تخته کلاس</h2>
-      <div class="board-box">
-        <strong>موضوع درس:</strong> چرخه آب در طبیعت و آزمایش تصفیه آب
-      </div>
       <canvas id="studentViewBoard"></canvas>
-      <div class="readonly-note">نمایش زنده تخته مدرس (امکان نوشتن در نمای دانش‌آموز غیرفعال است).</div>
+      <div class="readonly-note">نمایش تخته معلم برای دانش‌آموزان (فقط معلم امکان نوشتن دارد).</div>
     </section>
 
     <section class="card">
@@ -349,15 +336,18 @@
       <div class="book-box">
         <img id="studentBookImage" alt="تصویر صفحه کتاب" />
         <div id="studentNoBookText" style="color:#94a3b8;font-size:0.86rem;">
-          هنوز تصویر صفحه کتاب توسط مدرس ارسال نشده است.
+          هنوز تصویر صفحه کتاب توسط معلم ارسال نشده است.
         </div>
       </div>
     </section>
 
     <section class="card">
-      <h2 class="card-title">صدای مدرس</h2>
+      <h2 class="card-title">صدای معلم و وضعیت من</h2>
       <div class="teacher-box">
-        <div id="micStateText">وضعیت صدای مدرس: میکروفون قطع است.</div>
+        <div id="micStateText">وضعیت صدای معلم: میکروفون قطع است.</div>
+        <div id="myMicPermissionText" style="margin-top:6px;font-size:0.84rem;color:#93c5fd;">
+          وضعیت صوت شما: بسته
+        </div>
         <div class="hand-status" id="handStatusText"></div>
       </div>
     </section>
@@ -372,7 +362,6 @@
     <button type="button" class="nav-btn nav-btn-exit" id="exitRoomBtn"><span>🚪</span><span>خروج</span></button>
   </nav>
 
-  <!-- پنجره ورود رسمی -->
   <div class="modal-bg" id="nameModal">
     <div class="modal-box">
       <div class="profile-circle" id="selectedAvatarPreview">👤</div>
@@ -392,14 +381,13 @@
           required
         />
         <div class="entry-actions">
-          <a href="teacher.html" class="btn btn-muted" style="text-align:center;">ورود مدرس</a>
-          <button type="submit" class="btn btn-green">ورود مهمان</button>
+          <a href="teacher.html" class="btn btn-muted" style="text-align:center;">ورود معلم</a>
+          <button type="submit" class="btn btn-green">ورود</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- مودال پیام‌ها و تنظیمات -->
   <div class="modal-bg" id="infoModal">
     <div class="modal-box">
       <h3 id="infoModalTitle" style="margin-top:0;">اطلاعات</h3>
@@ -417,7 +405,9 @@
     const MESSAGES_KEY = "kelase_virabook_messages";
     const BOOK_KEY = "kelase_virabook_book_page";
     const BOARD_KEY = "kelase_virabook_board_data";
-    const MIC_KEY = "kelase_virabook_mic_active";
+    const HANDS_KEY = "kelase_virabook_raised_hands";
+    const STUDENT_MIC_KEY = "kelase_virabook_student_mics";
+    const TEACHER_MIC_KEY = "kelase_virabook_mic_active";
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const headerAvatar = document.getElementById("headerAvatar");
@@ -432,6 +422,7 @@
     const raiseHandBtn = document.getElementById("raiseHandBtn");
     const raiseHandLabel = document.getElementById("raiseHandLabel");
     const micStateText = document.getElementById("micStateText");
+    const myMicPermissionText = document.getElementById("myMicPermissionText");
 
     const infoModal = document.getElementById("infoModal");
     const infoModalTitle = document.getElementById("infoModalTitle");
@@ -441,17 +432,17 @@
     let chosenAvatar = localStorage.getItem(CURRENT_AVATAR_KEY) || "👤";
     let isHandRaised = false;
 
-    function loadArray(key) {
+    function readJson(key, fallback) {
       try {
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(data) ? data : [];
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return val ?? fallback;
       } catch {
-        return [];
+        return fallback;
       }
     }
 
-    function saveArray(key, arr) {
-      localStorage.setItem(key, JSON.stringify(arr));
+    function writeJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
     }
 
     function getCurrentName() {
@@ -478,17 +469,27 @@
       const clean = name.trim();
       if (!clean) return;
       localStorage.setItem(CURRENT_NAME_KEY, clean);
-      const users = loadArray(USERS_KEY);
-      if (!users.includes(clean)) {
+      const users = readJson(USERS_KEY, []);
+      if (Array.isArray(users) && !users.includes(clean)) {
         users.push(clean);
-        saveArray(USERS_KEY, users);
+        writeJson(USERS_KEY, users);
       }
       renderStudentHeader();
+      syncHandToStorage();
+      renderMyMicState();
     }
 
     function renderStudentHeader() {
       const name = getCurrentName();
       activeUserBadge.textContent = name ? `${chosenAvatar} ${name}` : `${chosenAvatar} مهمان`;
+    }
+
+    function syncHandToStorage() {
+      const name = getCurrentName();
+      if (!name) return;
+      const hands = readJson(HANDS_KEY, {});
+      hands[name] = isHandRaised;
+      writeJson(HANDS_KEY, hands);
     }
 
     function updateHandUI() {
@@ -502,13 +503,26 @@
         raiseHandLabel.textContent = "بالا بردن دست";
         handStatusText.textContent = "";
       }
+      syncHandToStorage();
     }
 
     function renderMicState() {
-      const active = localStorage.getItem(MIC_KEY) === "active";
+      const active = localStorage.getItem(TEACHER_MIC_KEY) === "active";
       micStateText.textContent = active
-        ? "وضعیت صدای مدرس: میکروفون وصل است (در حالت مرورگر ایستا، صدای واقعی نیازمند ارتباط زنده WebRTC است)."
-        : "وضعیت صدای مدرس: میکروفون قطع است.";
+        ? "وضعیت صدای معلم: میکروفون وصل است."
+        : "وضعیت صدای معلم: میکروفون قطع است.";
+    }
+
+    function renderMyMicState() {
+      const name = getCurrentName();
+      if (!name) {
+        myMicPermissionText.textContent = "وضعیت صوت شما: بسته";
+        return;
+      }
+      const mics = readJson(STUDENT_MIC_KEY, {});
+      myMicPermissionText.textContent = mics[name]
+        ? "وضعیت صوت شما: توسط معلم باز شده است."
+        : "وضعیت صوت شما: بسته";
     }
 
     function openNameModal(prefill = "") {
@@ -530,7 +544,7 @@
       if (!val) return;
       registerUserName(val);
       nameModal.classList.remove("active");
-      if (isHandRaised) updateHandUI();
+      updateHandUI();
     });
 
     openNameModalBtn.addEventListener("click", () => openNameModal(getCurrentName()));
@@ -542,8 +556,8 @@
     });
 
     document.getElementById("chatNavBtn").addEventListener("click", () => {
-      const msgs = loadArray(MESSAGES_KEY);
-      const listHtml = msgs.length
+      const msgs = readJson(MESSAGES_KEY, []);
+      const listHtml = Array.isArray(msgs) && msgs.length
         ? msgs.map((m) => `<p style="margin:6px 0;"><strong>${m.sender}:</strong> ${m.text}</p>`).join("")
         : "<p>هنوز پیامی ارسال نشده است.</p>";
 
@@ -564,9 +578,9 @@
             const text = chatInput.value.trim();
             if (!text) return;
             const sender = getCurrentName() || "مهمان";
-            const updated = loadArray(MESSAGES_KEY);
+            const updated = readJson(MESSAGES_KEY, []);
             updated.push({ sender, text });
-            saveArray(MESSAGES_KEY, updated);
+            writeJson(MESSAGES_KEY, updated);
             openInfoModal(
               "پیام‌ها",
               updated.map((m) => `<p style="margin:6px 0;"><strong>${m.sender}:</strong> ${m.text}</p>`).join("")
@@ -597,14 +611,23 @@
     });
 
     document.getElementById("exitRoomBtn").addEventListener("click", () => {
+      const name = getCurrentName();
+      if (name) {
+        const hands = readJson(HANDS_KEY, {});
+        delete hands[name];
+        writeJson(HANDS_KEY, hands);
+      }
       localStorage.removeItem(CURRENT_NAME_KEY);
       isHandRaised = false;
-      updateHandUI();
+      handStatusText.textContent = "";
+      raiseHandBtn.classList.remove("hand-raised");
+      raiseHandLabel.textContent = "بالا بردن دست";
       renderStudentHeader();
+      renderMyMicState();
       openNameModal("");
     });
 
-    // نمایش تخته مدرس (فقط خواندنی)
+    // نمایش تخته معلم (فقط خواندنی)
     const viewCanvas = document.getElementById("studentViewBoard");
     const vCtx = viewCanvas.getContext("2d");
 
@@ -650,17 +673,25 @@
     window.addEventListener("storage", (e) => {
       if (e.key === BOOK_KEY) renderStudentBook();
       if (e.key === BOARD_KEY) renderTeacherBoard();
-      if (e.key === MIC_KEY) renderMicState();
+      if (e.key === TEACHER_MIC_KEY) renderMicState();
+      if (e.key === STUDENT_MIC_KEY) renderMyMicState();
     });
+
+    setInterval(() => {
+      renderTeacherBoard();
+      renderMicState();
+      renderMyMicState();
+    }, 1500);
 
     setAvatarUI(chosenAvatar);
     renderStudentHeader();
     renderStudentBook();
     renderTeacherBoard();
     renderMicState();
+    renderMyMicState();
     if (!getCurrentName()) {
       openNameModal("");
     }
   </script>
 </body>
-    </html>
+</html>

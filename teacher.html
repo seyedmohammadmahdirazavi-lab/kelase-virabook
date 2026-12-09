@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل مدرس — کلاس آنلاین</title>
+  <title>پنل معلم — کلاس آنلاین</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,7 +18,7 @@
     }
 
     .wrap {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -79,21 +79,39 @@
       color: #e2e8f0;
     }
 
-    .users-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .students-grid {
+      display: grid;
+      gap: 10px;
     }
 
-    .user-chip {
+    .student-row {
       background: #0d131a;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      display: inline-flex;
+      border: 1px solid #2c3a4b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hand-badge {
+      background: #78350f;
+      border: 1px solid #f59e0b;
+      color: #fef3c7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .muted-badge {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
     }
 
     .chat-box {
@@ -140,8 +158,8 @@
     button, .file-label, .link-btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.86rem;
+      padding: 8px 13px;
+      font-size: 0.84rem;
       cursor: pointer;
       color: #fff;
       background: #2563eb;
@@ -151,7 +169,7 @@
       gap: 6px;
     }
 
-    .btn-green { background: #10b981; color: #06281e; font-weight: bold; }
+    .btn-green { background: #10b981; color: #05251b; font-weight: bold; }
     .btn-red { background: #dc2626; }
     .btn-gray { background: #2c3a4b; }
 
@@ -165,8 +183,19 @@
       display: block;
     }
 
+    video#teacherCamVideo {
+      width: 100%;
+      max-height: 320px;
+      background: #0b0f14;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-top: 10px;
+      display: none;
+      object-fit: cover;
+    }
+
     .status {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #fbbf24;
       margin-top: 8px;
     }
@@ -207,20 +236,52 @@
           </svg>
         </div>
         <div>
-          <h1>پنل مدرس — کلاس آنلاین</h1>
+          <h1>پنل معلم — کلاس آنلاین</h1>
           <div class="creator">سازنده: سید علیرضا رضوی</div>
         </div>
       </div>
-      <a href="index.html" class="link-btn btn-gray">ورود مهمان / دانش‌آموز</a>
+      <a href="index.html" class="link-btn btn-gray">نمای دانش‌آموز</a>
     </header>
 
-    <!-- کاربران حاضر -->
+    <!-- کاربران، دست‌های بالا رفته و کنترل صوت دانش‌آموزان -->
     <section class="card">
-      <h2>کاربران حاضر در کلاس</h2>
-      <div class="users-list" id="teacherUsersList"></div>
+      <h2>کاربران، وضعیت دست و صوت دانش‌آموزان</h2>
+      <div class="students-grid" id="teacherStudentsList"></div>
       <div class="row" style="margin-top: 12px;">
-        <button type="button" class="btn-red" id="clearUsersBtn">پاک کردن لیست کاربران</button>
+        <button type="button" class="btn-red" id="clearStudentsBtn">پاک کردن لیست کاربران</button>
       </div>
+    </section>
+
+    <!-- تصویر آنلاین معلم -->
+    <section class="card">
+      <h2>تصویر آنلاین معلم</h2>
+      <div class="row">
+        <button type="button" class="btn-green" id="camOnBtn">روشن کردن تصویر معلم</button>
+        <button type="button" class="btn-red" id="camOffBtn" disabled>قطع تصویر معلم</button>
+      </div>
+      <div class="status" id="camStatus">تصویر معلم خاموش است.</div>
+      <video id="teacherCamVideo" autoplay playsinline muted></video>
+    </section>
+
+    <!-- تخته وایت‌برد معلم -->
+    <section class="card">
+      <h2>تخته وایت‌برد معلم (فقط معلم می‌نویسد)</h2>
+      <div class="row" style="margin-bottom: 10px;">
+        <input type="color" id="penColor" value="#0f172a" />
+        <button type="button" class="btn-gray" id="clearBoardBtn">پاک کردن تخته</button>
+      </div>
+      <canvas id="whiteboard"></canvas>
+      <div class="status">هرچه روی این تخته رسم کنید، در تخته دانش‌آموزان نمایش داده می‌شود.</div>
+    </section>
+
+    <!-- صدای معلم -->
+    <section class="card">
+      <h2>صدای معلم</h2>
+      <div class="row">
+        <button type="button" class="btn-green" id="micOnBtn">وصل کردن میکروفون</button>
+        <button type="button" class="btn-red" id="micOffBtn" disabled>قطع میکروفون</button>
+      </div>
+      <div class="status" id="micStatus">میکروفون قطع است.</div>
     </section>
 
     <!-- پیام‌ها -->
@@ -228,30 +289,9 @@
       <h2>پیام‌ها</h2>
       <div class="chat-box" id="chatBox"></div>
       <div class="row">
-        <input type="text" id="replyInput" placeholder="پیام مدرس را بنویسید..." />
+        <input type="text" id="replyInput" placeholder="پیام معلم را بنویسید..." />
         <button type="button" class="btn-green" id="sendReplyBtn">ارسال</button>
       </div>
-    </section>
-
-    <!-- تخته وایت‌برد مدرس -->
-    <section class="card">
-      <h2>تخته وایت‌برد مدرس</h2>
-      <div class="row" style="margin-bottom: 10px;">
-        <input type="color" id="penColor" value="#0f172a" />
-        <button type="button" class="btn-gray" id="clearBoardBtn">پاک کردن تخته</button>
-      </div>
-      <canvas id="whiteboard"></canvas>
-      <div class="status" id="boardSyncStatus">هرچه روی این تخته بکشید، در نمای دانش‌آموز ذخیره و نمایش داده می‌شود.</div>
-    </section>
-
-    <!-- صدای مدرس -->
-    <section class="card">
-      <h2>صدای مدرس</h2>
-      <div class="row">
-        <button type="button" class="btn-green" id="micOnBtn">وصل کردن میکروفون</button>
-        <button type="button" class="btn-red" id="micOffBtn" disabled>قطع میکروفون</button>
-      </div>
-      <div class="status" id="micStatus">میکروفون قطع است.</div>
     </section>
 
     <!-- تصویر صفحه کتاب -->
@@ -276,74 +316,115 @@
     const BOOK_KEY = "kelase_virabook_book_page";
     const BOARD_KEY = "kelase_virabook_board_data";
     const USERS_KEY = "kelase_virabook_users";
-    const MIC_KEY = "kelase_virabook_mic_active";
+    const HANDS_KEY = "kelase_virabook_raised_hands";
+    const STUDENT_MIC_KEY = "kelase_virabook_student_mics";
+    const TEACHER_MIC_KEY = "kelase_virabook_mic_active";
+    const TEACHER_CAM_KEY = "kelase_virabook_cam_active";
 
-    // کاربران
-    const teacherUsersList = document.getElementById("teacherUsersList");
-    const clearUsersBtn = document.getElementById("clearUsersBtn");
-
-    function loadUsers() {
+    function readJson(key, fallback) {
       try {
-        const u = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-        return Array.isArray(u) ? u : [];
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return val ?? fallback;
       } catch {
-        return [];
+        return fallback;
       }
     }
 
-    function renderUsers() {
-      const users = loadUsers();
-      if (!users.length) {
-        teacherUsersList.innerHTML = '<span style="color:#94a3b8;font-size:0.86rem;">هنوز کاربری ثبت نشده است.</span>';
+    function writeJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    // کاربران، دست‌ها و باز/بسته کردن صوت دانش‌آموز
+    const teacherStudentsList = document.getElementById("teacherStudentsList");
+    const clearStudentsBtn = document.getElementById("clearStudentsBtn");
+
+    function renderStudentsPanel() {
+      const users = readJson(USERS_KEY, []);
+      const hands = readJson(HANDS_KEY, {});
+      const studentMics = readJson(STUDENT_MIC_KEY, {});
+
+      if (!Array.isArray(users) || !users.length) {
+        teacherStudentsList.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">هنوز دانش‌آموزی وارد کلاس نشده است.</div>';
         return;
       }
-      teacherUsersList.innerHTML = users
-        .map((u) => `<span class="user-chip">👤 ${u}</span>`)
+
+      teacherStudentsList.innerHTML = users
+        .map((name) => {
+          const handUp = Boolean(hands[name]);
+          const micOpen = Boolean(studentMics[name]);
+          return `
+            <div class="student-row">
+              <div>
+                <strong>👤 ${name}</strong>
+                ${
+                  handUp
+                    ? '<span class="hand-badge" style="margin-right:8px;">✋ دست بالا</span>'
+                    : '<span class="muted-badge" style="margin-right:8px;">دست پایین</span>'
+                }
+              </div>
+              <div class="row">
+                <button type="button" class="${micOpen ? "btn-red" : "btn-green"}" data-toggle-mic="${encodeURIComponent(name)}">
+                  ${micOpen ? "بستن صوت دانش‌آموز" : "باز کردن صوت دانش‌آموز"}
+                </button>
+              </div>
+            </div>
+          `;
+        })
         .join("");
     }
 
-    clearUsersBtn.addEventListener("click", () => {
+    teacherStudentsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-toggle-mic]");
+      if (!btn) return;
+      const name = decodeURIComponent(btn.dataset.toggleMic);
+      const mics = readJson(STUDENT_MIC_KEY, {});
+      mics[name] = !mics[name];
+      writeJson(STUDENT_MIC_KEY, mics);
+      renderStudentsPanel();
+    });
+
+    clearStudentsBtn.addEventListener("click", () => {
       localStorage.removeItem(USERS_KEY);
-      renderUsers();
+      localStorage.removeItem(HANDS_KEY);
+      localStorage.removeItem(STUDENT_MIC_KEY);
+      renderStudentsPanel();
     });
 
-    // پیام‌ها
-    const chatBox = document.getElementById("chatBox");
-    const replyInput = document.getElementById("replyInput");
-    const sendReplyBtn = document.getElementById("sendReplyBtn");
+    // تصویر آنلاین معلم
+    const camOnBtn = document.getElementById("camOnBtn");
+    const camOffBtn = document.getElementById("camOffBtn");
+    const camStatus = document.getElementById("camStatus");
+    const teacherCamVideo = document.getElementById("teacherCamVideo");
+    let camStream = null;
 
-    function loadMessages() {
+    camOnBtn.addEventListener("click", async () => {
       try {
-        const d = JSON.parse(localStorage.getItem(MSG_KEY) || "[]");
-        return Array.isArray(d) ? d : [];
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        teacherCamVideo.srcObject = camStream;
+        teacherCamVideo.style.display = "block";
+        camOnBtn.disabled = true;
+        camOffBtn.disabled = false;
+        localStorage.setItem(TEACHER_CAM_KEY, "active");
+        camStatus.textContent = "تصویر آنلاین معلم فعال است.";
       } catch {
-        return [];
+        camStatus.textContent = "دسترسی به دوربین داده نشد یا مرورگر اجازه نداد.";
       }
-    }
-
-    function renderMessages() {
-      const msgs = loadMessages();
-      if (!msgs.length) {
-        chatBox.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">هنوز پیامی ثبت نشده است.</div>';
-        return;
-      }
-      chatBox.innerHTML = msgs
-        .map((m) => `<div class="msg"><strong>${m.sender || "کاربر"}:</strong> ${m.text}</div>`)
-        .join("");
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    sendReplyBtn.addEventListener("click", () => {
-      const text = replyInput.value.trim();
-      if (!text) return;
-      const msgs = loadMessages();
-      msgs.push({ sender: "مدرس (سید علیرضا رضوی)", text });
-      localStorage.setItem(MSG_KEY, JSON.stringify(msgs));
-      replyInput.value = "";
-      renderMessages();
     });
 
-    // تخته وایت‌برد مدرس
+    camOffBtn.addEventListener("click", () => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      teacherCamVideo.srcObject = null;
+      teacherCamVideo.style.display = "none";
+      camOnBtn.disabled = false;
+      camOffBtn.disabled = true;
+      localStorage.setItem(TEACHER_CAM_KEY, "off");
+      camStatus.textContent = "تصویر معلم قطع شد.";
+    });
+
+    // تخته وایت‌برد معلم
     const canvas = document.getElementById("whiteboard");
     const ctx = canvas.getContext("2d");
     const penColor = document.getElementById("penColor");
@@ -353,17 +434,6 @@
       try {
         localStorage.setItem(BOARD_KEY, canvas.toDataURL("image/png"));
       } catch {}
-    }
-
-    function loadBoardSnapshot() {
-      const dataUrl = localStorage.getItem(BOARD_KEY);
-      if (!dataUrl) return;
-      const img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      };
-      img.src = dataUrl;
     }
 
     function resizeCanvas() {
@@ -406,6 +476,7 @@
       ctx.strokeStyle = penColor.value;
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
+      saveBoardSnapshot();
     }
 
     function endDraw() {
@@ -427,7 +498,7 @@
       localStorage.removeItem(BOARD_KEY);
     });
 
-    // صدای مدرس
+    // صدای معلم
     const micOnBtn = document.getElementById("micOnBtn");
     const micOffBtn = document.getElementById("micOffBtn");
     const micStatus = document.getElementById("micStatus");
@@ -438,8 +509,8 @@
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         micOnBtn.disabled = true;
         micOffBtn.disabled = false;
-        localStorage.setItem(MIC_KEY, "active");
-        micStatus.textContent = "میکروفون وصل است و وضعیت پخش صدا در کلاس فعال شد.";
+        localStorage.setItem(TEACHER_MIC_KEY, "active");
+        micStatus.textContent = "میکروفون معلم وصل است.";
       } catch {
         micStatus.textContent = "دسترسی به میکروفون داده نشد یا مرورگر اجازه نداد.";
       }
@@ -452,8 +523,35 @@
       }
       micOnBtn.disabled = false;
       micOffBtn.disabled = true;
-      localStorage.setItem(MIC_KEY, "off");
-      micStatus.textContent = "میکروفون قطع شد.";
+      localStorage.setItem(TEACHER_MIC_KEY, "off");
+      micStatus.textContent = "میکروفون معلم قطع شد.";
+    });
+
+    // پیام‌ها
+    const chatBox = document.getElementById("chatBox");
+    const replyInput = document.getElementById("replyInput");
+    const sendReplyBtn = document.getElementById("sendReplyBtn");
+
+    function renderMessages() {
+      const msgs = readJson(MSG_KEY, []);
+      if (!Array.isArray(msgs) || !msgs.length) {
+        chatBox.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">هنوز پیامی ثبت نشده است.</div>';
+        return;
+      }
+      chatBox.innerHTML = msgs
+        .map((m) => `<div class="msg"><strong>${m.sender || "کاربر"}:</strong> ${m.text}</div>`)
+        .join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    sendReplyBtn.addEventListener("click", () => {
+      const text = replyInput.value.trim();
+      if (!text) return;
+      const msgs = readJson(MSG_KEY, []);
+      msgs.push({ sender: "معلم (سید علیرضا رضوی)", text });
+      writeJson(MSG_KEY, msgs);
+      replyInput.value = "";
+      renderMessages();
     });
 
     // تصویر صفحه کتاب
@@ -495,14 +593,16 @@
     window.addEventListener("storage", (e) => {
       if (e.key === MSG_KEY) renderMessages();
       if (e.key === BOOK_KEY) renderBookImage();
-      if (e.key === USERS_KEY) renderUsers();
-      if (e.key === BOARD_KEY) loadBoardSnapshot();
+      if (e.key === USERS_KEY || e.key === HANDS_KEY || e.key === STUDENT_MIC_KEY) {
+        renderStudentsPanel();
+      }
     });
 
-    renderUsers();
+    setInterval(renderStudentsPanel, 1500);
+
+    renderStudentsPanel();
     renderMessages();
     renderBookImage();
-    loadBoardSnapshot();
   </script>
 </body>
-  </html>
+</html>
